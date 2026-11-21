@@ -9,13 +9,16 @@ PKG_NAME:=an7581-voice
 PKG_RELEASE:=5
 PKG_LICENSE:=GPL-2.0-only
 
+# The XG-140G PEF32001 backend is developed on the local XG-140G-TF
+# branch.  Point the package at that branch while it is being brought up;
+# switch back to the GitHub URL and hash once the branch is published.
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=5617f943403eb3ab900ab106ef5324eae698d848
-PKG_SOURCE_DATE:=2026-11-19
-PKG_SOURCE_SUBDIR:=airoha-voip-2026-11-19~5617f94
-PKG_SOURCE:=airoha-voip-2026-11-19~5617f94.tar.zst
-PKG_MIRROR_HASH:=f95be3b821f55b8cb6c59e2532569bfde7fd0bf846d1bfa8d6f8537b669ad72f
+PKG_SOURCE_URL:=file:///home/ming/airoha-voip
+PKG_SOURCE_VERSION:=8d06e7c212510df17014e43547e3effbfe612a85
+PKG_SOURCE_DATE:=2026-11-22
+PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
+PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
+PKG_MIRROR_HASH:=skip
 
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/an7581-voice
 PKG_BUILD_PARALLEL:=1
@@ -59,8 +62,14 @@ define KernelPackage/an7581-slic
 endef
 
 define KernelPackage/an7581-slic/description
- Single AN7581 SLIC module.  Zarlink Le9641 is supported; Le9642 and
- PEF32001 backend entries are reserved.  Exposes /proc/an7581-slic.
+ Single AN7581 SLIC module.  Zarlink Le9641 and the Lantiq/MaxLinear
+ PEF32001 (CSI) are supported; Le9642 is reserved.  Exposes
+ /proc/an7581-slic.
+endef
+
+define KernelPackage/an7581-slic/install
+	$(INSTALL_DIR) $(1)/lib/firmware
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/DXS_BBD_IBB12.bin $(1)/lib/firmware/
 endef
 
 define KernelPackage/an7581-fxs
