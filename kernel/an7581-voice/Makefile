@@ -9,12 +9,11 @@ PKG_NAME:=an7581-voice
 PKG_RELEASE:=5
 PKG_LICENSE:=GPL-2.0-only
 
-# The XG-140G PEF32001 backend is developed on the local XG-140G-TF
-# branch.  Point the package at that branch while it is being brought up;
-# switch back to the GitHub URL and hash once the branch is published.
+# The XG-140G PEF32001 backend lives on the XG-140G-TF branch.  Pin the
+# published commit so local and CI builds use the same source.
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=file:///home/ming/airoha-voip
-PKG_SOURCE_VERSION:=ec9ec21
+PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
+PKG_SOURCE_VERSION:=ec9ec219a36b9ad95fc52aecf4544c728527ce0c
 PKG_SOURCE_DATE:=2026-11-28
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
