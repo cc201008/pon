@@ -14,8 +14,8 @@ PKG_LICENSE:=GPL-2.0-only
 # switch back to the GitHub URL and hash once the branch is published.
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=file:///home/ming/airoha-voip
-PKG_SOURCE_VERSION:=8d06e7c212510df17014e43547e3effbfe612a85
-PKG_SOURCE_DATE:=2026-11-22
+PKG_SOURCE_VERSION:=0c08c9bef8f066d1c8203bd14572dd3bfa81b03c
+PKG_SOURCE_DATE:=2026-11-28
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
 PKG_MIRROR_HASH:=skip
