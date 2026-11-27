@@ -14,7 +14,7 @@ PKG_LICENSE:=GPL-2.0-only
 # switch back to the GitHub URL and hash once the branch is published.
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=file:///home/ming/airoha-voip
-PKG_SOURCE_VERSION:=0c08c9bef8f066d1c8203bd14572dd3bfa81b03c
+PKG_SOURCE_VERSION:=ec9ec21
 PKG_SOURCE_DATE:=2026-11-28
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
@@ -78,11 +78,6 @@ define KernelPackage/an7581-slic-le9641/description
  AN7581 SLIC core for the Zarlink Le9641/Le9642 ZSI backend.
 endef
 
-define KernelPackage/an7581-slic-le9641/install
-	$(INSTALL_DIR) $(1)/etc/modules.d
-	echo an7581-slic-le9641 > $(1)/etc/modules.d/10-an7581-slic-le9641
-endef
-
 define KernelPackage/an7581-slic-pef32001
   SUBMENU:=Voice over IP
   TITLE:=Airoha AN7581 SLIC (PEF32001)
@@ -97,8 +92,7 @@ define KernelPackage/an7581-slic-pef32001/description
 endef
 
 define KernelPackage/an7581-slic-pef32001/install
-	$(INSTALL_DIR) $(1)/etc/modules.d $(1)/lib/firmware
-	echo an7581-slic-pef32001 > $(1)/etc/modules.d/10-an7581-slic-pef32001
+	$(INSTALL_DIR) $(1)/lib/firmware
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/DXS_BBD_IBB12.bin $(1)/lib/firmware/
 endef
 
@@ -117,7 +111,7 @@ endef
 
 define KernelPackage/an7581-fxs/install
 	$(INSTALL_DIR) $(1)/etc/modules.d
-	echo an7581-fxs > $(1)/etc/modules.d/20-an7581-fxs
+	echo an7581-fxs > $(1)/etc/modules.d/an7581-fxs
 endef
 
 define Build/Prepare
