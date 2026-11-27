@@ -53,30 +53,59 @@ define KernelPackage/an7581-zsi/description
  by kmod-an7581-pcm; this module only configures the ZSI wrapper and reset.
 endef
 
-define KernelPackage/an7581-slic
+define KernelPackage/an7581-csi
   SUBMENU:=Voice over IP
-  TITLE:=Airoha AN7581 SLIC
-  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-zsi
-  FILES:=$(PKG_BUILD_DIR)/an7581-slic.ko
+  TITLE:=Airoha AN7581 CSI transport
+  DEPENDS:=@TARGET_airoha_an7581
+  FILES:=$(PKG_BUILD_DIR)/an7581-csi.ko
   AUTOLOAD:=
 endef
 
-define KernelPackage/an7581-slic/description
- Single AN7581 SLIC module.  Zarlink Le9641 and the Lantiq/MaxLinear
- PEF32001 (CSI) are supported; Le9642 is reserved.  Exposes
- /proc/an7581-slic.
+define KernelPackage/an7581-csi/description
+ AN7581 CSI wrapper transport.  Shared by CSI SLIC backends.
 endef
 
-define KernelPackage/an7581-slic/install
-	$(INSTALL_DIR) $(1)/lib/firmware
+define KernelPackage/an7581-slic-le9641
+  SUBMENU:=Voice over IP
+  TITLE:=Airoha AN7581 SLIC (Le9641)
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm \
+	+kmod-an7581-zsi
+  FILES:=$(PKG_BUILD_DIR)/an7581-slic-le9641.ko
+  AUTOLOAD:=
+endef
+
+define KernelPackage/an7581-slic-le9641/description
+ AN7581 SLIC core for the Zarlink Le9641/Le9642 ZSI backend.
+endef
+
+define KernelPackage/an7581-slic-le9641/install
+	$(INSTALL_DIR) $(1)/etc/modules.d
+	echo an7581-slic-le9641 > $(1)/etc/modules.d/10-an7581-slic-le9641
+endef
+
+define KernelPackage/an7581-slic-pef32001
+  SUBMENU:=Voice over IP
+  TITLE:=Airoha AN7581 SLIC (PEF32001)
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm \
+	+kmod-an7581-csi
+  FILES:=$(PKG_BUILD_DIR)/an7581-slic-pef32001.ko
+  AUTOLOAD:=
+endef
+
+define KernelPackage/an7581-slic-pef32001/description
+ AN7581 SLIC core for the MaxLinear PEF32001 CSI backend.
+endef
+
+define KernelPackage/an7581-slic-pef32001/install
+	$(INSTALL_DIR) $(1)/etc/modules.d $(1)/lib/firmware
+	echo an7581-slic-pef32001 > $(1)/etc/modules.d/10-an7581-slic-pef32001
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/DXS_BBD_IBB12.bin $(1)/lib/firmware/
 endef
 
 define KernelPackage/an7581-fxs
   SUBMENU:=Voice over IP
   TITLE:=AN7581 FXS line provider
-  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm \
-	+kmod-an7581-slic
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm
   FILES:=$(PKG_BUILD_DIR)/an7581-fxs.ko
   AUTOLOAD:=
 endef
@@ -88,7 +117,7 @@ endef
 
 define KernelPackage/an7581-fxs/install
 	$(INSTALL_DIR) $(1)/etc/modules.d
-	echo an7581-fxs > $(1)/etc/modules.d/an7581-fxs
+	echo an7581-fxs > $(1)/etc/modules.d/20-an7581-fxs
 endef
 
 define Build/Prepare
@@ -108,5 +137,7 @@ $(eval $(call KernelPackage,an7581-pcm))
 $(eval $(call KernelPackage,an7581-zsi))
 
 PKG_RELEASE:=1
-$(eval $(call KernelPackage,an7581-slic))
+$(eval $(call KernelPackage,an7581-csi))
+$(eval $(call KernelPackage,an7581-slic-le9641))
+$(eval $(call KernelPackage,an7581-slic-pef32001))
 $(eval $(call KernelPackage,an7581-fxs))
