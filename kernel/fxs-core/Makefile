@@ -7,13 +7,13 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=fxs-core
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 PKG_LICENSE:=GPL-2.0-only
 PKG_MAINTAINER:=ming
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=a46b1ded3f633ee8b2b669211eb8ead30cbb4776
+PKG_SOURCE_VERSION:=1be9225c7886496d97bcc2dae635f46885ca7989
 PKG_SOURCE_DATE:=2026-11-29
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst

@@ -6,13 +6,13 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=an7581-voice
-PKG_RELEASE:=6
+PKG_RELEASE:=5
 PKG_LICENSE:=GPL-2.0-only
 
 # The generic SLIC core and the XG-140G-TF branch are published together.
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=a46b1ded3f633ee8b2b669211eb8ead30cbb4776
+PKG_SOURCE_VERSION:=1be9225c7886496d97bcc2dae635f46885ca7989
 PKG_SOURCE_DATE:=2026-11-29
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
@@ -155,11 +155,11 @@ define Build/Compile
 	+$(KERNEL_MAKE) $(PKG_JOBS) M="$(PKG_BUILD_DIR)" modules
 endef
 
-PKG_RELEASE:=6
+PKG_RELEASE:=5
 $(eval $(call KernelPackage,an7581-pcm))
 $(eval $(call KernelPackage,an7581-zsi))
 
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 $(eval $(call KernelPackage,an7581-csi))
 
 PKG_RELEASE:=1
@@ -167,5 +167,5 @@ $(eval $(call KernelPackage,slic-core))
 $(eval $(call KernelPackage,pef32001))
 $(eval $(call KernelPackage,le9641))
 
-PKG_RELEASE:=2
+PKG_RELEASE:=1
 $(eval $(call KernelPackage,an7581-fxs))
