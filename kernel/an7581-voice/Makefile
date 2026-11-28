@@ -12,7 +12,7 @@ PKG_LICENSE:=GPL-2.0-only
 # The generic SLIC core and the XG-140G-TF branch are published together.
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=71e8b944c6433dfa6a1d2008552753cef554cac4
+PKG_SOURCE_VERSION:=a67472e784dedee45557eba29538f7abd64d6817
 PKG_SOURCE_DATE:=2026-11-29
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
