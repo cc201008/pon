@@ -1,20 +1,19 @@
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# AN7581 PCM/ZSI/SLIC/FXS source package.
+# AN7581 PCM/ZSI/CSI/SLIC/FXS source package.
 
 include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=an7581-voice
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 PKG_LICENSE:=GPL-2.0-only
 
-# The XG-140G PEF32001 backend lives on the XG-140G-TF branch.  Pin the
-# published commit so local and CI builds use the same source.
+# The generic SLIC core and the XG-140G-TF branch are published together.
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=ec9ec219a36b9ad95fc52aecf4544c728527ce0c
-PKG_SOURCE_DATE:=2026-11-28
+PKG_SOURCE_VERSION:=a46b1ded3f633ee8b2b669211eb8ead30cbb4776
+PKG_SOURCE_DATE:=2026-11-29
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
 PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
 PKG_MIRROR_HASH:=skip
@@ -26,10 +25,23 @@ include $(INCLUDE_DIR)/package.mk
 
 PKG_VERSION:=
 
+define KernelPackage/slic-core
+  SUBMENU:=Voice over IP
+  TITLE:=Generic SLIC transport/device core
+  DEPENDS:=@TARGET_airoha_an7581
+  FILES:=$(PKG_BUILD_DIR)/slic-core.ko
+  AUTOLOAD:=
+endef
+
+define KernelPackage/slic-core/description
+ Generic SLIC transport registry, device registration and PCM readiness
+ notifications.  Chip and transport drivers do not need to know each other.
+endef
+
 define KernelPackage/an7581-pcm
   SUBMENU:=Voice over IP
   TITLE:=Airoha AN7581 PCM engine
-  DEPENDS:=@TARGET_airoha_an7581
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-slic-core
   FILES:=$(PKG_BUILD_DIR)/an7581-pcm.ko
   AUTOLOAD:=
 endef
@@ -42,70 +54,88 @@ endef
 define KernelPackage/an7581-zsi
   SUBMENU:=Voice over IP
   TITLE:=Airoha AN7581 ZSI transport
-  DEPENDS:=@TARGET_airoha_an7581 +kmod-an7581-pcm
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-slic-core +kmod-an7581-pcm
   FILES:=$(PKG_BUILD_DIR)/an7581-zsi.ko
   AUTOLOAD:=
 endef
 
 define KernelPackage/an7581-zsi/description
- AN7581 ZSI transport for Zarlink SLICs.  The PCM clock/slot setup is owned
- by kmod-an7581-pcm; this module only configures the ZSI wrapper and reset.
+ AN7581 ZSI transport.  It registers a generic slic_transport; the PCM
+ clock/slot setup is owned by kmod-an7581-pcm.
+endef
+
+define KernelPackage/an7581-zsi/install
+	$(INSTALL_DIR) $(1)/etc/modules.d
+	echo an7581-zsi > $(1)/etc/modules.d/an7581-zsi
 endef
 
 define KernelPackage/an7581-csi
   SUBMENU:=Voice over IP
   TITLE:=Airoha AN7581 CSI transport
-  DEPENDS:=@TARGET_airoha_an7581
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-slic-core
   FILES:=$(PKG_BUILD_DIR)/an7581-csi.ko
   AUTOLOAD:=
 endef
 
 define KernelPackage/an7581-csi/description
- AN7581 CSI wrapper transport.  Shared by CSI SLIC backends.
+ AN7581 CSI transport.  It registers a generic slic_transport and owns the
+ CSI SCU/clock/pinmux/reset resources.
 endef
 
-define KernelPackage/an7581-slic-le9641
+define KernelPackage/an7581-csi/install
+	$(INSTALL_DIR) $(1)/etc/modules.d
+	echo an7581-csi > $(1)/etc/modules.d/an7581-csi
+endef
+
+define KernelPackage/pef32001
   SUBMENU:=Voice over IP
-  TITLE:=Airoha AN7581 SLIC (Le9641)
-  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm \
-	+kmod-an7581-zsi
-  FILES:=$(PKG_BUILD_DIR)/an7581-slic-le9641.ko
+  TITLE:=MaxLinear PEF32001 SLIC
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-slic-core +kmod-fxs-core
+  FILES:=$(PKG_BUILD_DIR)/pef32001.ko
   AUTOLOAD:=
 endef
 
-define KernelPackage/an7581-slic-le9641/description
- AN7581 SLIC core for the Zarlink Le9641/Le9642 ZSI backend.
+define KernelPackage/pef32001/description
+ MaxLinear PEF32001 DXS/CSI SLIC driver.  It uses the generic slic-core
+ transport API and does not contain AN7581 register access.
 endef
 
-define KernelPackage/an7581-slic-pef32001
-  SUBMENU:=Voice over IP
-  TITLE:=Airoha AN7581 SLIC (PEF32001)
-  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm \
-	+kmod-an7581-csi
-  FILES:=$(PKG_BUILD_DIR)/an7581-slic-pef32001.ko
-  AUTOLOAD:=
-endef
-
-define KernelPackage/an7581-slic-pef32001/description
- AN7581 SLIC core for the MaxLinear PEF32001 CSI backend.
-endef
-
-define KernelPackage/an7581-slic-pef32001/install
-	$(INSTALL_DIR) $(1)/lib/firmware
+define KernelPackage/pef32001/install
+	$(INSTALL_DIR) $(1)/etc/modules.d $(1)/lib/firmware
+	echo pef32001 > $(1)/etc/modules.d/pef32001
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/DXS_BBD_IBB12.bin $(1)/lib/firmware/
+endef
+
+define KernelPackage/le9641
+  SUBMENU:=Voice over IP
+  TITLE:=Zarlink Le9641/Le9642 SLIC
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-slic-core +kmod-fxs-core
+  FILES:=$(PKG_BUILD_DIR)/le9641.ko
+  AUTOLOAD:=
+endef
+
+define KernelPackage/le9641/description
+ Zarlink Le9641/Le9642 VP886 SLIC driver.  It uses the generic slic-core
+ transport API and does not contain AN7581 ZSI register access.
+endef
+
+define KernelPackage/le9641/install
+	$(INSTALL_DIR) $(1)/etc/modules.d
+	echo le9641 > $(1)/etc/modules.d/le9641
 endef
 
 define KernelPackage/an7581-fxs
   SUBMENU:=Voice over IP
   TITLE:=AN7581 FXS line provider
-  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm
+  DEPENDS:=@TARGET_airoha_an7581 +kmod-fxs-core +kmod-an7581-pcm \
+	+kmod-slic-core
   FILES:=$(PKG_BUILD_DIR)/an7581-fxs.ko
   AUTOLOAD:=
 endef
 
 define KernelPackage/an7581-fxs/description
- Binds the AN7581 PCM engine and the selected SLIC backend to the generic
- fxs-core line.  Creates /dev/fxs0 and /dev/fxs0-pcm.
+ Binds the AN7581 PCM engine to the SLIC device registered with slic-core.
+ Creates /dev/fxs0 and /dev/fxs0-pcm.
 endef
 
 define KernelPackage/an7581-fxs/install
@@ -125,12 +155,17 @@ define Build/Compile
 	+$(KERNEL_MAKE) $(PKG_JOBS) M="$(PKG_BUILD_DIR)" modules
 endef
 
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 $(eval $(call KernelPackage,an7581-pcm))
 $(eval $(call KernelPackage,an7581-zsi))
 
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 $(eval $(call KernelPackage,an7581-csi))
-$(eval $(call KernelPackage,an7581-slic-le9641))
-$(eval $(call KernelPackage,an7581-slic-pef32001))
+
+PKG_RELEASE:=1
+$(eval $(call KernelPackage,slic-core))
+$(eval $(call KernelPackage,pef32001))
+$(eval $(call KernelPackage,le9641))
+
+PKG_RELEASE:=2
 $(eval $(call KernelPackage,an7581-fxs))
