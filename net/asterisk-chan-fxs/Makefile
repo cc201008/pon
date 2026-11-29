@@ -1,22 +1,12 @@
 # SPDX-License-Identifier: GPL-2.0-only
-#
-# Generic Asterisk FXS channel driver for fxs-core.
-
 include $(TOPDIR)/rules.mk
+include ../../airoha-voip.mk
 
 PKG_NAME:=asterisk-chan-fxs
 PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=GPL-2.0-only
 PKG_MAINTAINER:=ming
-
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=010052dcc30487645bb85e823b5f536165775cb1
-PKG_SOURCE_DATE:=2026-11-29
-PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
-PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
-PKG_MIRROR_HASH:=skip
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)
 PKG_BUILD_PARALLEL:=1
@@ -28,22 +18,19 @@ define Package/asterisk-chan-fxs
   SECTION:=net
   CATEGORY:=Network
   DEPENDS:=+asterisk +kmod-fxs-core
-  TITLE:=Generic FXS channel driver
+  TITLE:=Asterisk channel driver for fxs-core lines
 endef
 
 define Package/asterisk-chan-fxs/description
- Asterisk channel driver for fxs-core lines.  It uses /dev/fxsN for
- control and hook events and /dev/fxsN-pcm for 8 kHz signed linear audio.
- The line index and device paths are read from /etc/asterisk/fxs.conf.
+ Asterisk channel driver for fxs-core lines
 endef
 
 define Build/Prepare
 	rm -rf $(PKG_BUILD_DIR)
 	mkdir -p $(PKG_BUILD_DIR)
-	$(STAGING_DIR_HOST)/bin/zstd -dc $(DL_DIR)/$(PKG_SOURCE) | \
-		$(TAR) -x -C $(PKG_BUILD_DIR) --strip-components=3 \
-			$(PKG_SOURCE_SUBDIR)/net/asterisk-chan-fxs
-	$(CP) $(PKG_BUILD_DIR)/src/. $(PKG_BUILD_DIR)/
+	$(call Extract/Voip,4,$(PKG_SOURCE_SUBDIR)/net/asterisk-chan-fxs/src)
+	$(call Extract/Voip,3,$(PKG_SOURCE_SUBDIR)/net/asterisk-chan-fxs/files)
+	$(call Extract/Voip,2,$(PKG_SOURCE_SUBDIR)/include)
 endef
 
 define Build/Compile

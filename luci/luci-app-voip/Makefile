@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-#
-# Thin package for luci-app-voip kept in yveming/airoha-voip.
-
 include $(TOPDIR)/rules.mk
+include ../../airoha-voip.mk
 
 LUCI_TITLE:=LuCI VoIP / SIP configuration
 LUCI_DEPENDS:=+luci-base +asterisk +asterisk-chan-fxs \
@@ -13,14 +11,6 @@ PKG_RELEASE:=1
 PKG_PO_VERSION:=0.2.2
 PKG_LICENSE:=Apache-2.0
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
-PKG_SOURCE_VERSION:=010052dcc30487645bb85e823b5f536165775cb1
-PKG_SOURCE_DATE:=2026-11-29
-PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF
-PKG_SOURCE:=airoha-voip-XG-140G-TF.tar.zst
-PKG_MIRROR_HASH:=skip
-
 define Build/Prepare/luci-app-voip
 	$(STAGING_DIR_HOST)/bin/zstd -dc $(DL_DIR)/$(PKG_SOURCE) | \
 		$(TAR) -x -C $(PKG_BUILD_DIR) --strip-components=3 \
@@ -29,9 +19,8 @@ endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
-# Thin package: po/ is extracted from the upstream tarball in Build/Prepare.
-# luci.mk only scans ${CURDIR}/po at metadata time, so define zh_Hans
-# explicitly and compile it from the build dir.
+# The thin package has no local po/ files at metadata time; compile the
+# translation from the extracted source.
 $(eval $(call LuciTranslation,zh-cn,zh_Hans))
 
 define Package/luci-i18n-voip-zh-cn/install
