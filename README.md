@@ -1,16 +1,16 @@
-# openwrt-pon-feed
+# External PON Package Feeds
 
 PonWrt 的外置软件包 feeds
 
-主树（`yveming/openwrt-pon` 的 `pon` 分支）只保留官方基座、产品补丁和产品树
+主树（`cc201008/openwrt-pon` 的 `pon` 分支）只保留官方基座、产品补丁和产品树
 自带的包；本 feed 收纳“需要单独打包、但官方基座没有”的包。
 
 ## 用法
 
 ```sh
 # 主树仓库根目录
-echo 'src-git pon_feed https://github.com/yveming/openwrt-pon-feed.git' >> feeds.conf
-./scripts/feeds update pon_feed
+echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
+./scripts/feeds update pon
 ./scripts/feeds install -a
 ```
 

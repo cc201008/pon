@@ -3,7 +3,7 @@
 # Shared source pin for the airoha-voip thin packages.
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/yveming/airoha-voip.git
+PKG_SOURCE_URL:=https://github.com/cc201008/airoha-voip.git
 PKG_SOURCE_VERSION:=abfdf60b58212cf9ad40a0458e6455186890a378
 PKG_SOURCE_DATE:=2026-11-30
 PKG_SOURCE_SUBDIR:=airoha-voip-XG-140G-TF

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# Thin package for the kmod-iptv source kept in yveming/iptv-nd.
+# Thin package for the kmod-iptv source kept in cc201008/iptv-nd.
 
 include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
@@ -11,7 +11,7 @@ PKG_LICENSE:=GPL-2.0-only AND Apache-2.0
 PKG_MAINTAINER:=ming
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/yveming/iptv-nd.git
+PKG_SOURCE_URL:=https://github.com/cc201008/iptv-nd.git
 PKG_SOURCE_VERSION:=306b30f08292b3a9a2178d0c525f404006f1a232
 PKG_SOURCE_DATE:=2026-11-17
 PKG_SOURCE_SUBDIR:=iptv-nd-2026.11.17~306b30f

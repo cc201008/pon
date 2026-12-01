@@ -2,7 +2,7 @@
 #
 # Thin OpenWrt package for the FCC netfilter NAT helper.
 #
-# The source is fetched from yveming/nf-nathelper-fcc at build time; this
+# The source is fetched from cc201008/nf-nathelper-fcc at build time; this
 # directory only carries the packaging metadata and the firewall helper
 # integration.
 
@@ -14,7 +14,7 @@ PKG_VERSION:=1.0.0
 PKG_RELEASE:=10
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/yveming/nf-nathelper-fcc.git
+PKG_SOURCE_URL:=https://github.com/cc201008/nf-nathelper-fcc.git
 PKG_SOURCE_VERSION:=ba6bcfd0acb9ba51cb3c635fc15665c2ea01a248
 PKG_SOURCE_DATE:=2026-10-12
 PKG_MIRROR_HASH:=77cf8c2c7832bdd3471b43b673ccd326267d548077517beed64320dd829f7969
