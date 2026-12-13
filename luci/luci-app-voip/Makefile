@@ -6,9 +6,9 @@ LUCI_TITLE:=LuCI VoIP / SIP configuration
 LUCI_DEPENDS:=+luci-base +asterisk +asterisk-chan-fxs \
 	+asterisk-pjsip +asterisk-res-pjproject +ip-full
 LUCI_PKGARCH:=all
-PKG_VERSION:=0.2.2
+PKG_VERSION:=0.2.3
 PKG_RELEASE:=1
-PKG_PO_VERSION:=0.2.2
+PKG_PO_VERSION:=0.2.3
 PKG_LICENSE:=Apache-2.0
 
 define Build/Prepare/luci-app-voip
