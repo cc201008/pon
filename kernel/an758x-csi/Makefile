@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 include ../../airoha-voip.mk
 
-PKG_NAME:=an7581-csi
+PKG_NAME:=an758x-csi
 PKG_RELEASE:=1
 PKG_LICENSE:=GPL-2.0-only
 
@@ -14,21 +14,21 @@ include $(INCLUDE_DIR)/package.mk
 
 PKG_VERSION:=
 
-define KernelPackage/an7581-csi
+define KernelPackage/an758x-csi
   SUBMENU:=Voice over IP
-  TITLE:=AN7581 CSI transport interface
+  TITLE:=AN758x CSI transport interface
   DEPENDS:=@(TARGET_airoha_an7581||TARGET_airoha_an7583) +kmod-slic-core
-  FILES:=$(PKG_BUILD_DIR)/an7581-csi.ko
+  FILES:=$(PKG_BUILD_DIR)/an758x-csi.ko
   AUTOLOAD:=
 endef
 
-define KernelPackage/an7581-csi/description
- AN7581 CSI transport interface
+define KernelPackage/an758x-csi/description
+ AN758x CSI transport interface
 endef
 
-define KernelPackage/an7581-csi/install
+define KernelPackage/an758x-csi/install
 	$(INSTALL_DIR) $(1)/etc/modules.d
-	echo an7581-csi > $(1)/etc/modules.d/an7581-csi
+	echo an758x-csi > $(1)/etc/modules.d/an758x-csi
 endef
 
 define Build/Prepare
@@ -43,4 +43,4 @@ define Build/Compile
 	+$(KERNEL_MAKE) $(PKG_JOBS) M="$(PKG_BUILD_DIR)" modules
 endef
 
-$(eval $(call KernelPackage,an7581-csi))
+$(eval $(call KernelPackage,an758x-csi))

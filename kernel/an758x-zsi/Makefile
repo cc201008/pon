@@ -3,8 +3,8 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 include ../../airoha-voip.mk
 
-PKG_NAME:=an7581-fxs
-PKG_RELEASE:=1
+PKG_NAME:=an758x-zsi
+PKG_RELEASE:=5
 PKG_LICENSE:=GPL-2.0-only
 
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)
@@ -14,21 +14,21 @@ include $(INCLUDE_DIR)/package.mk
 
 PKG_VERSION:=
 
-define KernelPackage/an7581-fxs
+define KernelPackage/an758x-zsi
   SUBMENU:=Voice over IP
-  TITLE:=AN7581 FXS line provider for fxs-core
-  DEPENDS:=@(TARGET_airoha_an7581||TARGET_airoha_an7583) +kmod-fxs-core +kmod-an7581-pcm +kmod-slic-core
-  FILES:=$(PKG_BUILD_DIR)/an7581-fxs.ko
+  TITLE:=AN758x ZSI transport interface
+  DEPENDS:=@(TARGET_airoha_an7581||TARGET_airoha_an7583) +kmod-slic-core +kmod-an758x-pcm
+  FILES:=$(PKG_BUILD_DIR)/an758x-zsi.ko
   AUTOLOAD:=
 endef
 
-define KernelPackage/an7581-fxs/description
- AN7581 FXS line provider for fxs-core
+define KernelPackage/an758x-zsi/description
+ AN758x ZSI transport interface
 endef
 
-define KernelPackage/an7581-fxs/install
+define KernelPackage/an758x-zsi/install
 	$(INSTALL_DIR) $(1)/etc/modules.d
-	echo an7581-fxs > $(1)/etc/modules.d/an7581-fxs
+	echo an758x-zsi > $(1)/etc/modules.d/an758x-zsi
 endef
 
 define Build/Prepare
@@ -43,4 +43,4 @@ define Build/Compile
 	+$(KERNEL_MAKE) $(PKG_JOBS) M="$(PKG_BUILD_DIR)" modules
 endef
 
-$(eval $(call KernelPackage,an7581-fxs))
+$(eval $(call KernelPackage,an758x-zsi))

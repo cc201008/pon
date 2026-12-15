@@ -20,10 +20,10 @@ echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
 | --- | --- | --- |
 | `kernel/slic-core` | `kmod-slic-core` | SLIC transport and device core |
 | `kernel/fxs-core` | `kmod-fxs-core`、`kmod-fxs-dummy` | FXS line core with control and PCM devices |
-| `kernel/an7581-csi` | `kmod-an7581-csi` | AN7581 CSI transport interface |
-| `kernel/an7581-zsi` | `kmod-an7581-zsi` | AN7581 ZSI transport interface |
-| `kernel/an7581-pcm` | `kmod-an7581-pcm` | AN7581 PCM engine |
-| `kernel/an7581-fxs` | `kmod-an7581-fxs` | AN7581 FXS line provider for fxs-core |
+| `kernel/an758x-csi` | `kmod-an758x-csi` | AN758x CSI transport interface |
+| `kernel/an758x-zsi` | `kmod-an758x-zsi` | AN758x ZSI transport interface |
+| `kernel/an758x-pcm` | `kmod-an758x-pcm` | AN758x PCM engine |
+| `kernel/an758x-fxs` | `kmod-an758x-fxs` | AN758x FXS line provider for fxs-core |
 | `kernel/pef32001` | `kmod-pef32001` | MaxLinear PEF32001 DUSLIC-XS driver |
 | `kernel/le9641` | `kmod-le9641` | Microsemi Le9641 SLIC driver |
 | `net/asterisk-chan-fxs` | `asterisk-chan-fxs` | Asterisk channel driver for fxs-core lines |

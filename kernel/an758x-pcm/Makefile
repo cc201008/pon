@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/kernel.mk
 include ../../airoha-voip.mk
 
-PKG_NAME:=an7581-zsi
+PKG_NAME:=an758x-pcm
 PKG_RELEASE:=5
 PKG_LICENSE:=GPL-2.0-only
 
@@ -14,21 +14,16 @@ include $(INCLUDE_DIR)/package.mk
 
 PKG_VERSION:=
 
-define KernelPackage/an7581-zsi
+define KernelPackage/an758x-pcm
   SUBMENU:=Voice over IP
-  TITLE:=AN7581 ZSI transport interface
-  DEPENDS:=@(TARGET_airoha_an7581||TARGET_airoha_an7583) +kmod-slic-core +kmod-an7581-pcm
-  FILES:=$(PKG_BUILD_DIR)/an7581-zsi.ko
+  TITLE:=AN758x PCM engine
+  DEPENDS:=@(TARGET_airoha_an7581||TARGET_airoha_an7583) +kmod-slic-core
+  FILES:=$(PKG_BUILD_DIR)/an758x-pcm.ko
   AUTOLOAD:=
 endef
 
-define KernelPackage/an7581-zsi/description
- AN7581 ZSI transport interface
-endef
-
-define KernelPackage/an7581-zsi/install
-	$(INSTALL_DIR) $(1)/etc/modules.d
-	echo an7581-zsi > $(1)/etc/modules.d/an7581-zsi
+define KernelPackage/an758x-pcm/description
+ AN758x PCM engine
 endef
 
 define Build/Prepare
@@ -43,4 +38,4 @@ define Build/Compile
 	+$(KERNEL_MAKE) $(PKG_JOBS) M="$(PKG_BUILD_DIR)" modules
 endef
 
-$(eval $(call KernelPackage,an7581-zsi))
+$(eval $(call KernelPackage,an758x-pcm))
