@@ -16,22 +16,25 @@ echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
 
 ## 包清单
 
+顶层目录按软件包归类：`voip/` 收纳 Airoha VoIP 套件，`iptv/` 收纳 IPTV
+套件，其余单包直接使用同名顶层目录。
+
 | 目录 | 包名 | 说明 |
 | --- | --- | --- |
-| `kernel/slic-core` | `kmod-slic-core` | SLIC transport and device core |
-| `kernel/fxs-core` | `kmod-fxs-core`、`kmod-fxs-dummy` | FXS line core with control and PCM devices |
-| `kernel/an758x-csi` | `kmod-an758x-csi` | AN758x CSI transport interface |
-| `kernel/an758x-zsi` | `kmod-an758x-zsi` | AN758x ZSI transport interface |
-| `kernel/an758x-pcm` | `kmod-an758x-pcm` | AN758x PCM engine |
-| `kernel/an758x-fxs` | `kmod-an758x-fxs` | AN758x FXS line provider for fxs-core |
-| `kernel/pef32001` | `kmod-pef32001` | MaxLinear PEF32001 DUSLIC-XS driver |
-| `kernel/le9641` | `kmod-le9641` | Microsemi Le9641 SLIC driver |
-| `net/asterisk-chan-fxs` | `asterisk-chan-fxs` | Asterisk channel driver for fxs-core lines |
-| `luci/luci-app-voip` | `luci-app-voip`、`luci-i18n-voip-zh-cn` | LuCI VoIP configuration |
-| `kernel/nf-nathelper-fcc` | `kmod-nf-nathelper-fcc` | FCC/HW NAT 辅助模块 |
+| `voip/kernel/slic-core` | `kmod-slic-core` | SLIC transport and device core |
+| `voip/kernel/fxs-core` | `kmod-fxs-core`、`kmod-fxs-dummy` | FXS line core with control and PCM devices |
+| `voip/kernel/an758x-csi` | `kmod-an758x-csi` | AN758x CSI transport interface |
+| `voip/kernel/an758x-zsi` | `kmod-an758x-zsi` | AN758x ZSI transport interface |
+| `voip/kernel/an758x-pcm` | `kmod-an758x-pcm` | AN758x PCM engine |
+| `voip/kernel/an758x-fxs` | `kmod-an758x-fxs` | AN758x FXS line provider for fxs-core |
+| `voip/kernel/pef32001` | `kmod-pef32001` | MaxLinear PEF32001 DUSLIC-XS driver |
+| `voip/kernel/le9641` | `kmod-le9641` | Microsemi Le9641 SLIC driver |
+| `voip/net/asterisk-chan-fxs` | `asterisk-chan-fxs` | Asterisk channel driver for fxs-core lines |
+| `voip/luci/luci-app-voip` | `luci-app-voip`、`luci-i18n-voip-zh-cn` | LuCI VoIP configuration |
+| `nf-nathelper-fcc` | `kmod-nf-nathelper-fcc` | FCC/HW NAT 辅助模块 |
 | `iptv/kernel/iptv` | `kmod-iptv` | IPTV 单设备双 VLAN 驱动 + UCI/init/apply |
 | `iptv/luci/luci-app-iptv` | `luci-app-iptv` | IPTV LuCI 页面 |
-| `luci/luci-app-airoha-npu` | `luci-app-airoha-npu` | 通用 Airoha AN7581/AN7583 NPU/CPU/Frame Engine 状态页 |
+| `luci-app-airoha-npu` | `luci-app-airoha-npu` | 通用 Airoha AN7581/AN7583 NPU/CPU/Frame Engine 状态页 |
 
 说明：
 
@@ -62,7 +65,7 @@ echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
 
 - feed 里只放打包 Makefile、补丁和少量本地文件；上游源码通过 `PKG_SOURCE`
   获取，不复制进本仓库。
-- 语音包的公共 pin 只放在 `airoha-voip.mk`。
+- 语音包的公共 pin 只放在 `voip/airoha-voip.mk`。
 - 需要顺序的补丁用 `series`，补丁文件名优先使用能说明用途的全称；
   内核 target 补丁保留数字前缀。
 - 改上游版本时同步更新对应 Makefile 的 `PKG_SOURCE_VERSION` 和
