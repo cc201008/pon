@@ -10,7 +10,7 @@ PonWrt 的外置软件包 feeds
 ```sh
 # 主树仓库根目录
 echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
-./scripts/feeds update pon
+./scripts/feeds update -a
 ./scripts/feeds install -a
 ```
 
@@ -48,6 +48,32 @@ echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
   方式，源码在构建时从各自上游拉取；`nf-nathelper-rtsp` 复用 xtables-addons
   源码包和 `packages` feed 中的 RTSP 源码补丁（由本 feed 的补丁适配 Linux
   7.3+），只编译 RTSP 内核模块，不依赖 iptables/ipt-core。
+
+## 跨 feed 补丁
+
+本 feed 通过 `patches/feeds/<target-feed>/` 携带对其他 feed 的补丁，并由
+`feed-prepare/Makefile` 中的隐藏内部包在 `feeds update` 生成索引时自动应用：
+
+- `patches/feeds/packages/net/xtables-addons/100-remove-nf-nathelper-rtsp.patch`：
+  从 `packages` feed 的 `xtables-addons` 中移除旧的 RTSP 包定义，并原地更新
+  原有的 `100-add-rtsp-conntrack.patch` 以适配 Linux 7.3+ helper API；
+  `nf-nathelper-rtsp` 直接复用这个 RTSP 源码补丁，不再复制或重写整套 RTSP
+  源码。
+- `patches/feeds/pon_userspace/100-retire-luci-app-iptv.patch`：
+  退役 `pon_userspace` 中旧的 `luci-app-iptv`，避免与
+  `pon/iptv/luci/luci-app-iptv` 冲突。
+
+`feed-prepare` 是 `BUILDONLY`/`HIDDEN` 的内部包，不进固件。产品树不需要修改
+`scripts/feeds` 或 `scripts/apply-feed-patches.sh`；只需按标准流程执行
+`./scripts/feeds update -a` 和 `./scripts/feeds install -a`。`feeds update`
+解析 feed 的包 Makefile 时会触发 `feed-prepare`，由
+`scripts/apply-feed-patches.sh` 应用补丁、清理失效 symlink，并在需要时用
+`feeds update -i <受影响 feed>` 重建索引，随后 `feeds install -a` 就能看到正确
+的包集合。
+
+如果只执行 `make` 而不先执行 `./scripts/feeds update`，`feed-prepare` 也会在
+元数据扫描时兜底执行，但此时索引和安装链接可能已经过期，建议重新运行
+`feeds update`/`install`。
 
 ## 不在本 feed 的包
 
