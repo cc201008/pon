@@ -32,6 +32,7 @@ echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
 | `voip/net/asterisk-chan-fxs` | `asterisk-chan-fxs` | Asterisk channel driver for fxs-core lines |
 | `voip/luci/luci-app-voip` | `luci-app-voip`、`luci-i18n-voip-zh-cn` | LuCI VoIP configuration |
 | `nf-nathelper-fcc` | `kmod-nf-nathelper-fcc` | FCC/HW NAT 辅助模块 |
+| `nf-nathelper-rtsp` | `kmod-nf-nathelper-rtsp` | 独立 RTSP conntrack/NAT 辅助模块（支持 Linux 7.3+） |
 | `iptv/kernel/iptv` | `kmod-iptv` | IPTV 单设备双 VLAN 驱动 + UCI/init/apply |
 | `iptv/luci/luci-app-iptv` | `luci-app-iptv` | IPTV LuCI 页面 |
 | `luci-app-airoha-npu` | `luci-app-airoha-npu` | 通用 Airoha AN7581/AN7583 NPU/CPU/Frame Engine 状态页 |
@@ -39,12 +40,14 @@ echo 'src-git pon_feed https://github.com/cc201008/pon.git' >> feeds.conf
 说明：
 
 - 语音包是 thin package：本 feed 只保存 `Makefile`，源码由
-  `airoha-voip.mk` 统一 pin 并下载，不在本仓库复制。
-- 修改语音源码版本时只改 `airoha-voip.mk` 的 `PKG_SOURCE_VERSION`、
+  `voip/airoha-voip.mk` 统一 pin 并下载，不在本仓库复制。
+- 修改语音源码版本时只改 `voip/airoha-voip.mk` 的 `PKG_SOURCE_VERSION`、
   `PKG_SOURCE_DATE` 和 tarball 名称，所有语音包一起更新。
 - CSI/PEF 和 ZSI/Le9641 由设备 profile 按芯片选择。
 - `nf-nathelper-fcc`、`iptv`、`luci-app-airoha-npu` 保持原来的 thin package
-  方式，源码在构建时从各自上游拉取。
+  方式，源码在构建时从各自上游拉取；`nf-nathelper-rtsp` 复用 xtables-addons
+  源码包和 `packages` feed 中的 RTSP 源码补丁（由本 feed 的补丁适配 Linux
+  7.3+），只编译 RTSP 内核模块，不依赖 iptables/ipt-core。
 
 ## 不在本 feed 的包
 

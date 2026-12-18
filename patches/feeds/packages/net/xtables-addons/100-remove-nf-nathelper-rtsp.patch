@@ -1,0 +1,144 @@
+diff --git a/net/xtables-addons/Makefile b/net/xtables-addons/Makefile
+index 50573fd..171a741 100644
+--- a/net/xtables-addons/Makefile
++++ b/net/xtables-addons/Makefile
+@@ -194,17 +194,6 @@ define Package/iptgeoip/install
+ endef
+ 
+ 
+-define KernelPackage/nf-nathelper-rtsp
+-  SUBMENU:=Netfilter Extensions
+-  TITLE:=Conntrack and NAT for rtsp
+-  DEPENDS:=+kmod-nf-conntrack +kmod-nf-nat
+-  FILES:=$(PKG_BUILD_DIR)/extensions/rtsp/nf_conntrack_rtsp.$(LINUX_KMOD_SUFFIX) \
+-    $(PKG_BUILD_DIR)/extensions/rtsp/nf_nat_rtsp.$(LINUX_KMOD_SUFFIX)
+-  AUTOLOAD:=$(call AutoProbe,nf_conntrack_rtsp nf_nat_rtsp)
+-  PROVIDES:=kmod-ipt-nathelper-rtsp
+-endef
+-
+-
+ # compat_xtables removed (module no longer exists in 3.30)
+ $(eval $(call BuildTemplate,account,ACCOUNT,xt_ACCOUNT,ACCOUNT/xt_ACCOUNT,))
+ $(eval $(call BuildTemplate,asn,asn,xt_asn,xt_asn,))
+@@ -232,4 +221,3 @@ $(eval $(call BuildTemplate,tarpit,TARPIT,xt_TARPIT,xt_TARPIT,))
+ $(eval $(call BuildPackage,iptaccount))
+ $(eval $(call BuildPackage,iptasn))
+ $(eval $(call BuildPackage,iptgeoip))
+-$(eval $(call KernelPackage,nf-nathelper-rtsp))
+diff --git a/net/xtables-addons/patches/100-add-rtsp-conntrack.patch b/net/xtables-addons/patches/100-add-rtsp-conntrack.patch
+index e02b1d7..f3138f8 100644
+--- a/net/xtables-addons/patches/100-add-rtsp-conntrack.patch
++++ b/net/xtables-addons/patches/100-add-rtsp-conntrack.patch
+@@ -254,7 +254,7 @@ SVN-Revision: 29644
+ +#endif /* _NETFILTER_MIME_H */
+ --- /dev/null
+ +++ b/extensions/rtsp/nf_conntrack_rtsp.c
+-@@ -0,0 +1,758 @@
++@@ -0,0 +1,782 @@
+ +/*
+ + * RTSP extension for IP connection tracking
+ + * (C) 2003 by Tom Marshall <tmarshall at real.com>
+@@ -301,6 +301,7 @@ SVN-Revision: 29644
+ + */
+ +
+ +#include <linux/module.h>
+++#include <linux/version.h>
+ +#include <linux/netfilter.h>
+ +#include <linux/ip.h>
+ +#include <linux/inet.h>
+@@ -933,17 +934,29 @@ SVN-Revision: 29644
+ +}
+ +
+ +static struct nf_conntrack_helper rtsp_helpers[MAX_PORTS];
+++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
+++static struct nf_conntrack_helper *rtsp_helper_ptrs[MAX_PORTS];
+++#endif
+ +static char rtsp_names[MAX_PORTS][10];
+++static int registered_helpers;
+ +
+ +/* This function is intentionally _NOT_ defined as __exit */
+ +static void
+ +fini(void)
+ +{
+ +	int i;
+-+	for (i = 0; i < num_ports; i++) {
+++	for (i = 0; i < registered_helpers; i++) {
+ +		pr_debug("unregistering port %d\n", ports[i]);
+++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
+++		if (rtsp_helper_ptrs[i]) {
+++			nf_conntrack_helper_unregister(rtsp_helper_ptrs[i]);
+++			rtsp_helper_ptrs[i] = NULL;
+++		}
+++#else
+ +		nf_conntrack_helper_unregister(&rtsp_helpers[i]);
+++#endif
+ +	}
+++	registered_helpers = 0;
+ +	kfree(rtsp_buffer);
+ +}
+ +
+@@ -951,7 +964,9 @@ SVN-Revision: 29644
+ +init(void)
+ +{
+ +	int i, ret;
+++#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+ +	struct nf_conntrack_helper *hlpr;
+++#endif
+ +	char *tmpname;
+ +
+ +	printk("nf_conntrack_rtsp v" IP_NF_RTSP_VERSION " loading\n");
+@@ -975,6 +990,22 @@ SVN-Revision: 29644
+ +	}
+ +
+ +	for (i = 0; (i < MAX_PORTS) && ports[i]; i++) {
+++		tmpname = &rtsp_names[i][0];
+++		if (ports[i] == RTSP_PORT) {
+++			sprintf(tmpname, "rtsp");
+++		} else {
+++			sprintf(tmpname, "rtsp-%d", i);
+++		}
+++
+++		pr_debug("port #%d: %d\n", i, ports[i]);
+++
+++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0)
+++		nf_ct_helper_init(&rtsp_helpers[i], NFPROTO_IPV4, IPPROTO_TCP,
+++				  tmpname, &rtsp_exp_policy, 0,
+++				  help, NULL, THIS_MODULE);
+++		ret = nf_conntrack_helper_register(&rtsp_helpers[i],
+++						   &rtsp_helper_ptrs[i]);
+++#else
+ +		hlpr = &rtsp_helpers[i];
+ +		memset(hlpr, 0, sizeof(struct nf_conntrack_helper));
+ +		hlpr->tuple.src.l3num = AF_INET;
+@@ -984,13 +1015,6 @@ SVN-Revision: 29644
+ +		hlpr->me = THIS_MODULE;
+ +		hlpr->help = help;
+ +
+-+		tmpname = &rtsp_names[i][0];
+-+		if (ports[i] == RTSP_PORT) {
+-+			sprintf(tmpname, "rtsp");
+-+		} else {
+-+			sprintf(tmpname, "rtsp-%d", i);
+-+		}
+-+
+ +#if LINUX_VERSION_CODE >= KERNEL_VERSION(4,3,0)
+ +		strscpy(hlpr->name, tmpname, sizeof(hlpr->name));
+ +#elif LINUX_VERSION_CODE >= KERNEL_VERSION(3,6,0)
+@@ -998,15 +1022,15 @@ SVN-Revision: 29644
+ +#else
+ +		hlpr->name = tmpname;
+ +#endif
+-+		pr_debug("port #%d: %d\n", i, ports[i]);
+-+
+ +		ret = nf_conntrack_helper_register(hlpr);
+++#endif
+ +
+ +		if (ret) {
+ +			printk("nf_conntrack_rtsp: ERROR registering port %d\n", ports[i]);
+ +			fini();
+ +			return -EBUSY;
+ +		}
+++		registered_helpers++;
+ +	}
+ +	return 0;
+ +}
