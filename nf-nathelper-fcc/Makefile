@@ -11,13 +11,13 @@ include $(INCLUDE_DIR)/kernel.mk
 
 PKG_NAME:=fcc-nathelper
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=11
+PKG_RELEASE:=12
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/cc201008/nf-nathelper-fcc.git
-PKG_SOURCE_VERSION:=b2945df9f05995cf8a5ccffad92279d4157709fc
-PKG_SOURCE_DATE:=2026-12-10
-PKG_MIRROR_HASH:=4f3de3dff545b6f37ca82fe2b7f00cc3b5097e522c5ca5aa5e7e1914b5739211
+PKG_SOURCE_VERSION:=9b71679b46f031131d17026969e354b09eef26cb
+PKG_SOURCE_DATE:=2026-12-15
+PKG_MIRROR_HASH:=124fab71ea79892bf21ad4d49cb0d849e7d2e19608ca4e670888f1e6a3dbc1a9
 
 PKG_MAINTAINER:=ming
 PKG_LICENSE:=GPL-2.0
@@ -30,7 +30,7 @@ define KernelPackage/nf-nathelper-fcc
   DEPENDS:=+kmod-nf-conntrack +kmod-nf-nat
   FILES:=$(PKG_BUILD_DIR)/src/nf_conntrack_fcc.ko \
 	$(PKG_BUILD_DIR)/src/nf_nat_fcc.ko
-  AUTOLOAD:=$(call AutoLoad,45,nf_conntrack_fcc nf_nat_fcc)
+  AUTOLOAD:=$(call AutoProbe,nf_conntrack_fcc nf_nat_fcc)
 endef
 
 define KernelPackage/nf-nathelper-fcc/description
